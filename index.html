@@ -116,6 +116,19 @@ td.mv-t{white-space:nowrap}
 .aviso{font-size:var(--fs-cap);padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--panel))}
 .skel{color:var(--muted)}
 .dica{margin:0 0 6px;font-weight:600}
+.kpi .v.txt{white-space:normal;font-size:clamp(1.15rem,4.5vw,1.6rem);line-height:1.2}
+.kpi .sub{display:block;margin-top:4px}
+.due.urg{display:inline-block;align-self:flex-start;background:var(--bad);color:#fff;padding:2px 10px;border-radius:999px;font-weight:700}
+.guia{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.guia summary{padding:10px 14px}
+.guia:not([open]){background:transparent;border-color:transparent}
+.guia:not([open]) summary{padding:2px 0;color:var(--muted);font-size:var(--fs-cap);font-weight:400}
+.guia-corpo{padding:0 14px 14px;display:grid;gap:12px}
+.guia dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 14px;margin:0;font-size:var(--fs-cap)}
+.guia dt{font-weight:600}
+.guia dd{margin:0}
+.guia .btn{justify-self:start}
+@media (max-width:640px){.guia dl{grid-template-columns:minmax(0,1fr);gap:2px}.guia dd{margin-bottom:8px}}
 @media (max-width:640px){
   table.stack thead{display:none}
   table.stack,table.stack tbody{display:block}
@@ -155,6 +168,24 @@ td.mv-t{white-space:nowrap}
   <header id="topo">
     <h1>Licitações de carne abertas a até 200 km de João Pinheiro</h1>
     <p class="lead" id="lead"><span class="skel">Carregando…</span></p>
+    <details class="guia" id="guia">
+      <summary>Como ler este painel</summary>
+      <div class="guia-corpo">
+        <dl>
+          <dt>O que aparece aqui</dt><dd>As licitações abertas que pedem carne bovina ou suína, de prefeituras e órgãos públicos a até 200 km de João Pinheiro. A busca roda todo dia de manhã.</dd>
+          <dt>Cartões</dt><dd>Cada cartão é uma licitação. A primeira é a que encerra antes. O prazo é o último momento para enviar a proposta.</dd>
+          <dt>Etiquetas</dt><dd><b>km</b>: distância em linha reta até a cidade (verde até 100 km, amarelo até 150 km, vermelho acima). <b>Cidade Foco</b>: cidades que o frigorífico priorizou. <b>Nova</b>: publicada nos últimos 5 dias.</dd>
+          <dt>Números do cartão</dt><dd><b>Bovina</b> e <b>Suína</b>: quilos pedidos. <b>Itens de carne</b>: quanto o órgão estima gastar com a carne. <b>sigiloso</b>: o órgão não divulgou o preço.</dd>
+          <dt>PNCP</dt><dd>Portal Nacional de Contratações Públicas, o site do governo onde os órgãos publicam as licitações e os editais.</dd>
+          <dt>Diário MG</dt><dd>Diário dos Municípios Mineiros, publicado no jornal oficial de Minas, onde as prefeituras avisam aberturas, adiamentos e cancelamentos. O número ao lado é o código da publicação.</dd>
+          <dt>Pregão eletrônico</dt><dd>Disputa de preço pela internet. Acontece no site indicado em <b>Plataforma</b>, onde a empresa precisa estar cadastrada.</dd>
+          <dt>Registro de preços</dt><dd>O órgão fixa o preço e compra aos poucos, conforme precisa, normalmente por até um ano. A quantidade é uma estimativa, não uma compra garantida.</dd>
+          <dt>Exclusivo ME/EPP</dt><dd>Só microempresas e empresas de pequeno porte podem disputar aquele item.</dd>
+          <dt>Botões</dt><dd><b>Desconsiderar</b> tira a licitação da lista principal para todos que usam o painel: ela vai para o fim da página e volta com <b>Restaurar</b>. <b>O que mudou na última coleta</b> mostra o que entrou e o que saiu desde a coleta anterior.</dd>
+        </dl>
+        <button type="button" class="btn" id="guia-ok">Entendi, pode fechar</button>
+      </div>
+    </details>
     <div class="topo-acts"><button type="button" class="btn btn-mv" id="abrir-mudancas">O que mudou na última coleta <span class="bd" id="mv-badge"></span></button></div>
     <p class="aviso" id="aviso-marcas" hidden></p>
   </header>
@@ -162,8 +193,9 @@ td.mv-t{white-space:nowrap}
   <section class="kpis" id="resumo">
     <div class="card kpi"><span class="cap">Licitações abertas que pedem carne</span><b class="v" id="k-com">—</b></div>
     <div class="card kpi"><span class="cap">Carne pedida, em kg</span><b class="v" id="k-kg">—</b></div>
-    <div class="card kpi"><span class="cap">Valor estimado dos itens de carne, onde divulgado</span><b class="v" id="k-val">—</b></div>
-    <div class="card kpi"><span class="cap">Licitações abertas no raio, de qualquer objeto</span><b class="v" id="k-abertas">—</b></div>
+    <div class="card kpi"><span class="cap">Valor estimado dos itens de carne, onde divulgado</span><b class="v" id="k-val">—</b><span class="cap sub" id="k-sig"></span></div>
+    <div class="card kpi"><span class="cap">Próxima a encerrar</span><b class="v txt" id="k-prox">—</b><span class="cap sub" id="k-prox-q"></span></div>
+    <div class="card kpi"><span class="cap" id="k-novas-l">Novas desde ontem</span><b class="v" id="k-novas">—</b><span class="cap sub" id="k-novas-q"></span></div>
   </section>
 
   <section id="oportunidades">
@@ -195,15 +227,17 @@ td.mv-t{white-space:nowrap}
   </section>
 
   <section id="historico">
-    <h2>Histórico de movimentações</h2>
-    <p class="cap">Cada coleta diária é comparada com a anterior. Entradas, saídas (prazo vencido, cancelamento, revogação), suspensões, reativações e mudanças de prazo, agrupadas por licitação, da movimentação mais recente para a mais antiga.</p>
-    <p class="cap dica" hidden>↔ Deslize a tabela para o lado para ver todas as colunas.</p>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Coleta</th><th>Movimentação</th><th>Situação</th><th>Resumo</th></tr></thead>
-        <tbody id="hist"></tbody>
-      </table>
-    </div>
+    <details>
+      <summary>Histórico de movimentações</summary>
+      <p class="cap">Cada coleta diária é comparada com a anterior. Entradas, saídas (prazo vencido, cancelamento, revogação), suspensões, reativações e mudanças de prazo, agrupadas por licitação, da movimentação mais recente para a mais antiga.</p>
+      <p class="cap dica" hidden>↔ Deslize a tabela para o lado para ver todas as colunas.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Coleta</th><th>Movimentação</th><th>Situação</th><th>Resumo</th></tr></thead>
+          <tbody id="hist"></tbody>
+        </table>
+      </div>
+    </details>
   </section>
 
   <section id="cobertura">
@@ -241,7 +275,7 @@ td.mv-t{white-space:nowrap}
       <div class="mv-col sai"><h3><i></i>Saíram</h3><div class="mv-list" id="mv-sai"></div></div>
       <div class="mv-col ent"><h3><i></i>Entraram</h3><div class="mv-list" id="mv-ent"></div></div>
     </div>
-    <p class="cap">O histórico completo, com suspensões, reativações e mudanças de prazo, fica no fim da página.</p>
+    <p class="cap">O histórico completo, com suspensões, reativações e mudanças de prazo, fica no fim da página, em "Histórico de movimentações".</p>
   </div>
 </div>
 </div>
@@ -263,7 +297,16 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
   const brl2 = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL', minimumFractionDigits: 2});
   const short = (v) => v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v / 1e3).toLocaleString('pt-BR') + ' mil' : brl.format(v);
   const fmtData = (s) => { const d = new Date(s); return d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) + ' às ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
-  const dias = (s) => Math.ceil((new Date(s) - new Date()) / 864e5);
+  const diaSP = (d) => d.toLocaleDateString('en-CA', {timeZone: 'America/Sao_Paulo'});
+  const hora = (d) => d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'});
+  const prazo = (s) => {
+    const d = new Date(s), agora = new Date();
+    const n = Math.round((Date.parse(diaSP(d)) - Date.parse(diaSP(agora))) / 864e5);
+    if (d <= agora) return {n: -1, txt: 'Encerrada em ' + fmtData(s), curto: 'encerrada', cls: ''};
+    if (n === 0) return {n, txt: 'Encerra HOJE às ' + hora(d), curto: 'hoje às ' + hora(d), cls: ' urg'};
+    if (n === 1) return {n, txt: 'Encerra AMANHÃ às ' + hora(d), curto: 'amanhã às ' + hora(d), cls: ' urg'};
+    return {n, txt: 'Encerra ' + fmtData(s) + ' · faltam ' + n + ' dias', curto: 'em ' + n + ' dias · ' + fmtData(s), cls: n <= 7 ? ' soon' : n <= 14 ? ' mid' : ''};
+  };
   const safe = (u) => /^https:\/\//.test(u || '') ? u : null;
   const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
   const dia = (s) => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
@@ -389,8 +432,8 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
     if (l.publicacao && (new Date() - new Date(l.publicacao)) <= 5 * 864e5) tags.append(el('span', 'tag pri', 'Nova'));
     if (l.prioritaria) tags.append(el('span', 'tag pri', 'Cidade Foco'));
     top.append(el('span', 'mun', l.municipio + ' – ' + l.uf), tags);
-    const dd = dias(l.encerramento_propostas);
-    const due = el('div', 'due' + (dd <= 7 ? ' soon' : dd <= 14 ? ' mid' : ''), 'Encerra ' + fmtData(l.encerramento_propostas) + (dd >= 0 ? ' · faltam ' + dd + (dd === 1 ? ' dia' : ' dias') : ' · encerrada'));
+    const pz = prazo(l.encerramento_propostas);
+    const due = el('div', 'due' + pz.cls, pz.txt);
     c.append(src, top, el('div', 'cap', l.orgao + ' · ' + l.modalidade + (l.registro_precos ? ' · registro de preços' : '')), el('div', null, l.objeto), due, nums(l));
     if (l.observacao) c.append(el('div', 'note', l.observacao));
     const foot = el('div', 'cap');
@@ -398,6 +441,11 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
     if (href) { const a = el('a', null, 'Abrir edital no PNCP'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; foot.append(a, document.createTextNode(' · ')); }
     foot.append(document.createTextNode('Plataforma: ' + (l.plataforma || 'não informada')));
     c.append(foot);
+    const edl = safe(l.edital_url);
+    if (edl) {
+      const ed = el('div', 'cap'); const a = el('a', null, 'Baixar edital (' + (/\.zip$/i.test(String(l.edital_arquivo || '')) ? 'arquivo compactado .zip' : /\.pdf$/i.test(String(l.edital_arquivo || '')) ? 'PDF' : 'arquivo') + ')');
+      a.href = edl; a.target = '_blank'; a.rel = 'noopener'; ed.append(a); c.append(ed);
+    }
     if (l.desconsiderada && l.marca) {
       const q = l.marca.por ? 'Desconsiderada por ' + l.marca.por : 'Desconsiderada';
       c.append(el('div', 'quem', q + (l.marca.em ? ' em ' + fmtData(l.marca.em) : '') + (pendentes.has(l.licitacao) ? ' · salvando…' : '')));
@@ -442,7 +490,15 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
     $('k-com').textContent = nf.format(R.com_carne);
     $('k-kg').textContent = nf.format(R.kg_carne);
     $('k-val').textContent = short(R.valor_carne);
-    $('k-abertas').textContent = nf.format(R.abertas_raio);
+    const nSig = D.licitacoes.rows.filter((l) => l.valor_itens_carne == null).length;
+    $('k-sig').textContent = nSig ? '+ ' + nSig + (nSig === 1 ? ' licitação com preço sigiloso' : ' licitações com preço sigiloso') : '';
+    const px = O.find((l) => !l.desconsiderada && aberta(l));
+    $('k-prox').textContent = px ? px.municipio : '—';
+    $('k-prox-q').textContent = px ? prazo(px.encerramento_propostas).curto : 'nenhuma aberta';
+    const un = ultima();
+    $('k-novas-l').textContent = !un.ant ? 'Novas na última coleta' : Math.round((Date.parse(un.col) - Date.parse(un.ant)) / 864e5) === 1 ? 'Novas desde ontem' : 'Novas desde ' + dia(un.ant).slice(0, 5);
+    $('k-novas').textContent = nf.format(un.ent.length);
+    $('k-novas-q').textContent = un.ent.length ? [...new Set(un.ent.map((m) => m.municipio))].join(', ') : 'nenhuma licitação nova';
 
     // cartões
     const cards = $('cards'); cards.replaceChildren();
@@ -542,6 +598,15 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
       if (+m.com_carne > 0) tr.className = 'tem-carne';
     }
   }
+
+  // ---------- guia de leitura ----------
+  (() => {
+    const g = $('guia');
+    let n = 0, fechado = false;
+    try { n = +(localStorage.getItem('lc-guia-visitas') || 0); fechado = localStorage.getItem('lc-guia-fechado') === '1'; localStorage.setItem('lc-guia-visitas', String(n + 1)); } catch (e) {}
+    g.open = !fechado && n < 3;
+    $('guia-ok').addEventListener('click', () => { g.open = false; try { localStorage.setItem('lc-guia-fechado', '1'); } catch (e) {} });
+  })();
 
   // ---------- ajustes para telas estreitas ----------
   const ajustarTela = () => {
