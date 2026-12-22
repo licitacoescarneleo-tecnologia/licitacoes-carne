@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%239a3324%22/%3E%3C/svg%3E">
+<title>Licitações de carne · raio de 200 km de João Pinheiro</title>
+<style>
+:root{
+  --bg:#f7f5f1;--panel:#ffffff;--fg:#1f1d1a;--muted:#6b665e;--line:#e3ded5;
+  --ok:#2f7a4b;--bad:#b9382b;--warn:#b7791f;--grid:#ece8e1;--chart-muted:#c9c3b8;
+  --bov:#9a3324;--sui:#e3a092;--shadow:0 10px 30px rgba(0,0,0,.14);
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:10px;--fs-title:2rem;--fs-head:1.15rem;--fs-body:1rem;--fs-cap:.84rem;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1b1a18;--panel:#24221f;--fg:#efebe4;--muted:#a59f95;--line:#3a3732;--grid:#33302b;--chart-muted:#6d675e;
+  --ok:#4fae74;--bad:#e2685a;--warn:#e0a84a;--bov:#d0614c;--sui:#f0b8ac;--shadow:0 10px 30px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.lc{display:grid;gap:34px;position:relative;grid-template-columns:minmax(0,1fr)}
+.lc>*{min-width:0}
+h1{font-family:var(--serif);font-weight:400;font-size:var(--fs-title);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:var(--fs-head);font-weight:600;margin:0 0 6px}
+.lead{margin:10px 0 0;max-width:68ch}
+.muted{color:var(--muted)}
+.cap{font-size:var(--fs-cap);color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+#itens td:nth-child(4){min-width:14em}
+#historico td:nth-child(4){min-width:18em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.kpi .v{font-family:var(--serif);font-weight:400;font-size:var(--fs-title);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;display:block;margin-top:6px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.op{display:flex;flex-direction:column;gap:10px}
+.src{font-size:var(--fs-cap);color:var(--muted)}
+.src b{color:var(--fg);font-variant-numeric:tabular-nums}
+.op .top{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.op .mun{font-size:var(--fs-head);font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:var(--fs-cap);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag.pri,.tag.km-perto,.tag.t-ent{background:var(--ok);border-color:var(--ok);color:#fff}
+.tag.km-medio{background:#fde68a;border-color:#fcd34d;color:#1a1a1a}
+.tag.km-longe,.tag.t-sai{background:var(--bad);border-color:var(--bad);color:#fff}
+.tag.t-alt{background:var(--warn);border-color:var(--warn);color:#1a1a1a}
+.due{font-size:var(--fs-cap);font-weight:600;white-space:nowrap}
+.due.soon{color:var(--bad)}.due.mid{color:var(--warn)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}
+.nums b{display:block;font-size:var(--fs-head);font-weight:600;white-space:nowrap;color:var(--fg)}
+.op a{color:inherit;font-weight:600}
+.note{font-size:var(--fs-cap);color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+.quem{font-size:var(--fs-cap);color:var(--muted)}
+.bars{position:relative;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:var(--fs-cap)}
+.bar-row .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{display:flex;height:18px;border-radius:3px;overflow:hidden;background:var(--grid)}
+.bar-track span{height:100%}
+.bar-val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-cap);color:var(--muted);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r);padding:8px 10px;font-size:var(--fs-cap);white-space:nowrap;z-index:2}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-cap)}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+select,input{font:inherit;font-size:var(--fs-cap);padding:8px 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--fg);min-height:36px;max-width:100%}
+details summary{cursor:pointer;font-weight:600}
+.err{color:var(--bad);font-size:var(--fs-cap)}
+.acts{display:flex;justify-content:flex-end;margin-top:auto;padding-top:8px}
+.btn{font:inherit;font-size:var(--fs-cap);font-weight:600;padding:8px 14px;min-height:36px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.btn-off{background:color-mix(in srgb,var(--bad) 14%,var(--panel));border-color:color-mix(in srgb,var(--bad) 45%,var(--panel))}
+.btn.btn-on{background:color-mix(in srgb,var(--ok) 14%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--panel))}
+.btn.btn-off:hover{border-color:var(--bad)}.btn.btn-on:hover{border-color:var(--ok)}
+.btn.prim{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.op.off{opacity:.75}
+tr.off td{color:var(--muted)}
+tr.tem-carne td{background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:600}
+.flag{font-weight:600;color:var(--warn);white-space:nowrap}
+[hidden]{display:none!important}
+.topo-acts{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn-mv .bd{color:var(--muted);font-weight:400}
+.barra{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:var(--fs-cap);color:var(--muted);margin-bottom:18px}
+.barra a,.linkbtn{color:var(--muted);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.mv-ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.42);padding:16px;overflow:auto}
+.mv-box{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;max-width:1040px;margin:20px auto;display:grid;gap:14px}
+.mv-head{display:flex;justify-content:space-between;align-items:start;gap:14px}
+.mv-head h2{margin:0}
+.mv-x{font:inherit;font-size:1.3rem;line-height:1;width:36px;height:36px;flex:none;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mv-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.mv-col{display:grid;gap:14px;align-content:start}
+.mv-col h3{margin:0;font-size:var(--fs-body);font-weight:600;display:flex;align-items:center;gap:8px}
+.mv-col h3 i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.mv-col.sai h3 i{background:var(--bad)}.mv-col.ent h3 i{background:var(--ok)}
+.mv-list{display:grid;gap:14px}
+.mvc.sai{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent),0 6px 20px color-mix(in srgb,var(--bad) 30%,transparent)}
+.mvc.ent{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--ok) 45%,transparent),0 6px 20px color-mix(in srgb,var(--ok) 30%,transparent)}
+.why{font-size:var(--fs-cap);padding:8px 10px;border-radius:var(--r);border-left:3px solid}
+.why b{display:block;margin-bottom:2px}
+.mvc.sai .why{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.mvc.ent .why{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+tr.grp td{background:var(--panel);font-size:var(--fs-body);padding-top:10px}
+tr.grp td b{font-weight:600}
+td.mv-t{white-space:nowrap}
+.login{max-width:380px;margin:12vh auto 0;display:grid;gap:14px}
+.login form{display:grid;gap:12px}
+.login label{font-size:var(--fs-cap);color:var(--muted);display:grid;gap:6px}
+.login .chk{display:flex;gap:8px;align-items:center}
+.login input[type=password],.login input[type=text]{font-size:1rem}
+.aviso{font-size:var(--fs-cap);padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--panel))}
+.skel{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="login card" id="tela-login" hidden>
+  <h1 style="font-size:1.6rem">Licitações de carne</h1>
+  <p class="cap">Raio de 200 km de João Pinheiro. Digite a senha que você recebeu junto com o link.</p>
+  <form id="form-login">
+    <label>Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+    <label>Seu nome (aparece quando você desconsidera uma licitação)<input type="text" id="nome" maxlength="40" autocomplete="name"></label>
+    <span class="chk cap"><input type="checkbox" id="lembrar" checked style="min-height:auto"> <label for="lembrar" style="display:inline">Lembrar neste aparelho</label></span>
+    <button class="btn prim" type="submit" id="entrar">Entrar</button>
+    <p class="err" id="login-erro" hidden></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+<div class="barra">
+  <span>Dados da coleta de <b id="coleta-em">—</b> · atualizado todo dia de manhã</span>
+  <span><span id="quem-sou"></span> · <button type="button" class="linkbtn" id="trocar-nome">trocar nome</button> · <button type="button" class="linkbtn" id="sair">sair</button></span>
+</div>
+<div class="lc">
+  <header id="topo">
+    <h1>Licitações de carne abertas a até 200 km de João Pinheiro</h1>
+    <p class="lead" id="lead"><span class="skel">Carregando…</span></p>
+    <div class="topo-acts"><button type="button" class="btn btn-mv" id="abrir-mudancas">O que mudou na última coleta <span class="bd" id="mv-badge"></span></button></div>
+    <p class="aviso" id="aviso-marcas" hidden></p>
+  </header>
+
+  <section class="kpis" id="resumo">
+    <div class="card kpi"><span class="cap">Licitações abertas que pedem carne</span><b class="v" id="k-com">—</b></div>
+    <div class="card kpi"><span class="cap">Carne pedida, em kg</span><b class="v" id="k-kg">—</b></div>
+    <div class="card kpi"><span class="cap">Valor estimado dos itens de carne, onde divulgado</span><b class="v" id="k-val">—</b></div>
+    <div class="card kpi"><span class="cap">Licitações abertas no raio, de qualquer objeto</span><b class="v" id="k-abertas">—</b></div>
+  </section>
+
+  <section id="oportunidades">
+    <h2>Oportunidades, da que encerra primeiro</h2>
+    <p class="cap">Prazo é o encerramento do recebimento de propostas. Valores são as estimativas publicadas pelo órgão. "Desconsiderar" vale para todos que usam este painel.</p>
+    <p class="err" id="naosalvo" hidden>Não foi possível salvar a decisão. Confira a internet e tente de novo.</p>
+    <div class="ops" id="cards"></div>
+  </section>
+
+  <section id="volume">
+    <h2>Quanto de carne cada licitação pede</h2>
+    <div class="legend"><span><i style="background:var(--bov)"></i>Bovina</span><span><i style="background:var(--sui)"></i>Suína</span><span><i style="background:var(--chart-muted)"></i>Mista e derivados</span></div>
+    <div class="bars" id="bars" role="img" aria-label="Quilos de carne bovina, suína e outros por licitação"></div>
+  </section>
+
+  <section id="itens">
+    <div class="row-head">
+      <h2>Itens de carne</h2>
+      <select id="filtro" aria-label="Licitação"></select>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Município</th><th>Origem e código</th><th>Nº</th><th>Descrição</th><th>Espécie</th><th class="n">Qtd.</th><th>Un.</th><th class="n">R$ unit.</th><th class="n">R$ total</th><th>Benefício</th><th>Situação</th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div>
+    <p class="cap">Mesma ordem e mesmo código dos cartões. Nº do item conforme o PNCP; quando o portal não traz o número, confira no edital. "sigiloso" quer dizer que o órgão não divulgou o preço estimado.</p>
+  </section>
+
+  <section id="historico">
+    <h2>Histórico de movimentações</h2>
+    <p class="cap">Cada coleta diária é comparada com a anterior. Entradas, saídas (prazo vencido, cancelamento, revogação), suspensões, reativações e mudanças de prazo, agrupadas por licitação, da movimentação mais recente para a mais antiga.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Coleta</th><th>Movimentação</th><th>Situação</th><th>Resumo</th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cobertura">
+    <details>
+      <summary>Municípios consultados</summary>
+      <p class="cap">Raio de 200 km em linha reta entre as sedes. Linhas em verde têm licitação com carne aberta nos cartões acima. A busca lê o PNCP (licitações abertas e seus itens) e o Diário dos Municípios Mineiros (municípios de MG). Os municípios de Goiás são lidos só no PNCP.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Município</th><th>UF</th><th class="n">km</th><th class="n">Abertas</th><th class="n">Com carne</th></tr></thead>
+          <tbody id="cob"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="desconsideradas" hidden>
+    <h2>Licitações desconsideradas</h2>
+    <p class="cap">A decisão fica salva para todos que usam o painel. Cada cartão sai daqui sozinho quando o prazo de propostas vence. Restaurar devolve a licitação às oportunidades e à ordem normal dos itens.</p>
+    <div class="ops" id="descartes"></div>
+  </section>
+</div>
+</div>
+
+<div class="mv-ov" id="mudancas" hidden>
+  <div class="mv-box" role="dialog" aria-modal="true" aria-labelledby="mv-titulo">
+    <div class="mv-head">
+      <div>
+        <h2 id="mv-titulo">O que mudou na coleta de <span id="mv-data">—</span></h2>
+        <p class="cap">Comparado com a coleta de <span id="mv-ant">—</span>. À esquerda, as licitações que saíram do painel e o motivo; à direita, as que entraram.</p>
+      </div>
+      <button type="button" class="mv-x" id="fechar-mudancas" aria-label="Fechar">×</button>
+    </div>
+    <div class="mv-cols">
+      <div class="mv-col sai"><h3><i></i>Saíram</h3><div class="mv-list" id="mv-sai"></div></div>
+      <div class="mv-col ent"><h3><i></i>Entraram</h3><div class="mv-list" id="mv-ent"></div></div>
+    </div>
+    <p class="cap">O histórico completo, com suspensões, reativações e mudanças de prazo, fica no fim da página.</p>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== Configuração =====
+// Endereço do "App da Web" da Planilha Google (termina em /exec). Ver LEIA-ME.md.
+const API_MARCAS = 'https://script.google.com/macros/s/AKfycbw64cBdgsG1PK5VuVMYIB5EOzmYNXWWrQZjd7FDrAVwOTLW_9urcqq6BpNJSsP8Xkc/exec';
+const ARQUIVO_DADOS = 'data.json';
+const ATUALIZAR_MARCAS_A_CADA_MS = 60000;
+const LIGADO = /^https?:\/\//.test(API_MARCAS);
+// =========================
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const nf = new Intl.NumberFormat('pt-BR');
+  const brl = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+  const brl2 = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL', minimumFractionDigits: 2});
+  const short = (v) => v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v / 1e3).toLocaleString('pt-BR') + ' mil' : brl.format(v);
+  const fmtData = (s) => { const d = new Date(s); return d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) + ' às ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
+  const dias = (s) => Math.ceil((new Date(s) - new Date()) / 864e5);
+  const safe = (u) => /^https:\/\//.test(u || '') ? u : null;
+  const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+  const dia = (s) => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+  const aberta = (l) => new Date(l.encerramento_propostas) > new Date();
+  const refCod = (l) => l.referencia || ((l.origem === 'PNCP' ? 'PNCP ' : 'Diário MG ') + l.codigo);
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ---------- estado ----------
+  let SENHA = null;
+  let NOME = store.get('lc-nome') || '';
+  let D = null;                 // {licitacoes, itens, movimentacoes, cobertura}
+  let marcas = new Map();       // licitacao -> {por, em}
+  let marcasOk = true;
+  let filtro = '';
+  const pendentes = new Set();
+
+  // ---------- dados criptografados ----------
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function abrirDados(senha) {
+    const r = await fetch(ARQUIVO_DADOS + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('Não foi possível baixar os dados (' + r.status + ').');
+    const pac = await r.json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+    const chave = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(pac.salt), iterations: pac.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    let txt;
+    let claro;
+    try { claro = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(pac.iv)}, chave, b64(pac.ct)); }
+    catch (e) { const x = new Error('Senha incorreta.'); x.senha = true; throw x; }
+    if (pac.gz) claro = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    txt = new TextDecoder().decode(claro);
+    return JSON.parse(txt);
+  }
+
+  // ---------- marcações (Planilha Google) ----------
+  async function api(corpo) {
+    const r = await fetch(API_MARCAS, {method: 'POST', body: JSON.stringify(Object.assign({senha: SENHA}, corpo))});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'falhou');
+    return j;
+  }
+  function guardarMarcas(lista) {
+    marcas = new Map();
+    for (const m of lista || []) if (!pendentes.has(m.licitacao)) marcas.set(m.licitacao, m);
+    for (const k of pendentes) { const m = marcasOtimistas.get(k); if (m) marcas.set(k, m); }
+  }
+  const marcasOtimistas = new Map();
+  async function carregarMarcas() {
+    if (!LIGADO) { marcasOk = false; desenhar(); return; }
+    try { const j = await api({acao: 'listar'}); guardarMarcas(j.itens); marcasOk = true; }
+    catch (e) { marcasOk = false; }
+    desenhar();
+  }
+  async function salvar(l, desconsiderar, btn) {
+    btn.disabled = true;
+    const k = l.licitacao;
+    const antes = marcas.get(k);
+    pendentes.add(k);
+    if (desconsiderar) { const m = {licitacao: k, por: NOME, em: new Date().toISOString()}; marcas.set(k, m); marcasOtimistas.set(k, m); }
+    else { marcas.delete(k); marcasOtimistas.set(k, null); }
+    desenhar();
+    let ok = true;
+    try {
+      const j = await api({acao: desconsiderar ? 'desconsiderar' : 'restaurar', licitacao: k, municipio: l.municipio, referencia: l.referencia || '', encerramento_propostas: l.encerramento_propostas, por: NOME});
+      pendentes.delete(k); marcasOtimistas.delete(k);
+      guardarMarcas(j.itens);
+      marcasOk = true;
+    } catch (e) {
+      ok = false;
+      pendentes.delete(k); marcasOtimistas.delete(k);
+      if (antes) marcas.set(k, antes); else marcas.delete(k);
+    }
+    $('naosalvo').hidden = ok;
+    desenhar();
+  }
+
+  // ---------- cálculos (iguais aos do painel original) ----------
+  function ordem() {
+    return D.licitacoes.rows
+      .map((l) => Object.assign({}, l, {desconsiderada: marcas.has(l.licitacao), marca: marcas.get(l.licitacao) || null}))
+      .sort((a, b) => (a.desconsiderada - b.desconsiderada) || (new Date(a.encerramento_propostas) - new Date(b.encerramento_propostas)) || String(a.referencia).localeCompare(String(b.referencia)))
+      .map((l, i) => Object.assign(l, {posicao: i + 1}));
+  }
+  function resumo() {
+    const L = D.licitacoes.rows, C = D.cobertura.rows;
+    const ord = [...L].sort((a, b) => new Date(a.encerramento_propostas) - new Date(b.encerramento_propostas));
+    const prox = ord.find(aberta) || ord[0] || {};
+    return {com_carne: L.length, kg_carne: sum(L, (l) => l.kg_carne), valor_carne: Math.round(sum(L, (l) => l.valor_itens_carne)),
+      abertas_raio: sum(C, (c) => c.abertas), municipios: C.length, prox_municipio: prox.municipio || '', prox_encerramento: prox.encerramento_propostas || ''};
+  }
+  function volume() {
+    return [...D.licitacoes.rows].sort((a, b) => b.kg_carne - a.kg_carne)
+      .map((l) => ({licitacao: l.licitacao, rotulo: l.municipio + ' · ' + (l.referencia || l.licitacao.split('-1-')[1]), bovina: +l.kg_bovina, suina: +l.kg_suina, outros: +l.kg_carne - l.kg_bovina - l.kg_suina, total: +l.kg_carne}));
+  }
+  const metaVal = (ds, lab) => { const x = (D[ds].meta || []).find((m) => m && m.label === lab); return x && x.value ? String(x.value) : null; };
+  const SAI = ['Saída', 'Suspensão'], ENT = ['Entrada', 'Reativação'];
+  function ultima() {
+    const rows = D.movimentacoes.rows;
+    const datas = [...new Set(rows.map((m) => m.coleta))].sort();
+    const col = (metaVal('movimentacoes', 'Coleta') || '').slice(0, 10) || datas[datas.length - 1] || null;
+    const ant = (metaVal('movimentacoes', 'Coleta anterior') || '').slice(0, 10) || datas.filter((d) => d < col).pop() || null;
+    const doDia = rows.filter((m) => m.coleta === col);
+    return {col, ant, sai: doDia.filter((m) => SAI.includes(m.tipo)), ent: doDia.filter((m) => ENT.includes(m.tipo))};
+  }
+
+  // ---------- desenho ----------
+  function nums(x) {
+    const box = el('div', 'nums');
+    for (const [lab, f, fmt] of [['Bovina', 'kg_bovina', (v) => nf.format(v) + ' kg'], ['Suína', 'kg_suina', (v) => nf.format(v) + ' kg'], ['Itens de carne', 'valor_itens_carne', short]]) {
+      const s = el('span', 'cap', lab); s.append(el('b', null, x[f] == null ? 'sigiloso' : fmt(x[f]))); box.append(s);
+    }
+    return box;
+  }
+  function cartao(l) {
+    const c = el('article', 'card op' + (l.desconsiderada ? ' off' : '')); c.id = 'op-' + l.licitacao.replace(/[^0-9]/g, '');
+    const src = el('div', 'src'); src.append(el('span', null, l.origem), document.createTextNode(' · '), el('b', null, l.codigo));
+    if (l.origem !== 'PNCP' && l.codigo_pncp) src.append(document.createTextNode(' · também no PNCP ' + l.codigo_pncp));
+    const top = el('div', 'top');
+    const tags = el('span', 'tags');
+    tags.append(el('span', 'tag ' + (l.km <= 100 ? 'km-perto' : l.km <= 150 ? 'km-medio' : 'km-longe'), l.km + ' km'));
+    if (l.publicacao && (new Date() - new Date(l.publicacao)) <= 5 * 864e5) tags.append(el('span', 'tag pri', 'Nova'));
+    if (l.prioritaria) tags.append(el('span', 'tag pri', 'Cidade Foco'));
+    top.append(el('span', 'mun', l.municipio + ' – ' + l.uf), tags);
+    const dd = dias(l.encerramento_propostas);
+    const due = el('div', 'due' + (dd <= 7 ? ' soon' : dd <= 14 ? ' mid' : ''), 'Encerra ' + fmtData(l.encerramento_propostas) + (dd >= 0 ? ' · faltam ' + dd + (dd === 1 ? ' dia' : ' dias') : ' · encerrada'));
+    c.append(src, top, el('div', 'cap', l.orgao + ' · ' + l.modalidade + (l.registro_precos ? ' · registro de preços' : '')), el('div', null, l.objeto), due, nums(l));
+    if (l.observacao) c.append(el('div', 'note', l.observacao));
+    const foot = el('div', 'cap');
+    const href = safe(l.link);
+    if (href) { const a = el('a', null, 'Abrir edital no PNCP'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; foot.append(a, document.createTextNode(' · ')); }
+    foot.append(document.createTextNode('Plataforma: ' + (l.plataforma || 'não informada')));
+    c.append(foot);
+    if (l.desconsiderada && l.marca) {
+      const q = l.marca.por ? 'Desconsiderada por ' + l.marca.por : 'Desconsiderada';
+      c.append(el('div', 'quem', q + (l.marca.em ? ' em ' + fmtData(l.marca.em) : '') + (pendentes.has(l.licitacao) ? ' · salvando…' : '')));
+    }
+    const acts = el('div', 'acts');
+    const btn = el('button', 'btn ' + (l.desconsiderada ? 'btn-on' : 'btn-off'), l.desconsiderada ? 'Restaurar' : 'Desconsiderar');
+    btn.type = 'button';
+    btn.disabled = pendentes.has(l.licitacao) || !LIGADO;
+    btn.addEventListener('click', () => salvar(l, !l.desconsiderada, btn));
+    acts.append(btn); c.append(acts);
+    return c;
+  }
+  function cartaoMov(m, lado) {
+    const c = el('article', 'card op mvc ' + lado);
+    const src = el('div', 'src'); src.append(el('span', null, m.origem || ''), document.createTextNode(' · '), el('b', null, m.codigo || ''));
+    const top = el('div', 'top'); const tags = el('span', 'tags');
+    tags.append(el('span', 'tag ' + (lado === 'sai' ? 't-sai' : 't-ent'), m.tipo), el('span', 'tag', m.km + ' km'));
+    if (m.prioritaria) tags.append(el('span', 'tag pri', 'Cidade Foco'));
+    top.append(el('span', 'mun', m.municipio + ' – ' + m.uf), tags);
+    const why = el('div', 'why'); why.append(el('b', null, (lado === 'sai' ? 'Por que saiu' : 'Por que entrou') + (m.situacao ? ' · ' + m.situacao : '')), el('span', null, m.resumo || ''));
+    c.append(src, top, el('div', 'cap', m.orgao || ''), el('div', null, m.objeto || ''),
+      el('div', 'due', (lado === 'sai' ? 'Prazo era ' : 'Encerra ') + (m.encerramento_propostas ? fmtData(m.encerramento_propostas) : '—')), nums(m), why);
+    const href = safe(m.link);
+    if (href) { const f = el('div', 'cap'); const a = el('a', null, 'Abrir edital no PNCP'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; f.append(a); c.append(f); }
+    return c;
+  }
+
+  function desenhar() {
+    if (!D) return;
+    const O = ordem();
+    const R = resumo();
+    // topo
+    $('coleta-em').textContent = metaVal('licitacoes', 'Coleta') ? fmtData(metaVal('licitacoes', 'Coleta')) : '—';
+    $('quem-sou').textContent = NOME ? 'Você: ' + NOME : 'Sem nome';
+    $('lead').textContent = R.com_carne === 0
+      ? 'Nenhuma licitação aberta nos ' + R.municipios + ' municípios do raio pede carne bovina ou suína hoje.'
+      : R.com_carne + (R.com_carne === 1 ? ' licitação aberta pede' : ' licitações abertas pedem') + ' carne bovina ou suína, somando ' + nf.format(R.kg_carne) + ' kg. A próxima encerra ' + fmtData(R.prox_encerramento) + ', em ' + R.prox_municipio + '.';
+    const av = $('aviso-marcas');
+    if (!LIGADO) { av.hidden = false; av.textContent = 'O botão Desconsiderar ainda não está ligado à planilha de marcações.'; }
+    else if (!marcasOk) { av.hidden = false; av.textContent = 'Não foi possível ler as licitações desconsideradas agora; todas aparecem como abertas. Tentando de novo em instantes.'; }
+    else av.hidden = true;
+    $('k-com').textContent = nf.format(R.com_carne);
+    $('k-kg').textContent = nf.format(R.kg_carne);
+    $('k-val').textContent = short(R.valor_carne);
+    $('k-abertas').textContent = nf.format(R.abertas_raio);
+
+    // cartões
+    const cards = $('cards'); cards.replaceChildren();
+    const ativas = O.filter((l) => !l.desconsiderada);
+    if (!ativas.length) cards.append(el('p', 'muted', O.length ? 'Todas as licitações abertas com carne foram desconsideradas.' : 'Nenhuma licitação aberta com carne no momento.'));
+    for (const l of ativas) cards.append(cartao(l));
+    const fora = O.filter((l) => l.desconsiderada && aberta(l));
+    const desc = $('descartes'); desc.replaceChildren();
+    for (const l of fora) desc.append(cartao(l));
+    $('desconsideradas').hidden = fora.length === 0;
+
+    // barras
+    const bars = $('bars'); bars.replaceChildren();
+    const V = volume(); const max = Math.max(1, ...V.map((d) => d.total));
+    const tip = el('div', 'tip'); tip.hidden = true;
+    for (const d of V) {
+      const row = el('div', 'bar-row');
+      const track = el('div', 'bar-track');
+      for (const [k, col] of [['bovina', 'var(--bov)'], ['suina', 'var(--sui)'], ['outros', 'var(--chart-muted)']]) { const s = el('span'); s.style.width = (100 * d[k] / max) + '%'; s.style.background = col; track.append(s); }
+      row.append(el('span', 'lab', d.rotulo), track, el('span', 'bar-val', nf.format(d.total) + ' kg'));
+      row.addEventListener('pointermove', (e) => {
+        tip.hidden = false;
+        tip.textContent = d.rotulo + ' — bovina ' + nf.format(d.bovina) + ' kg · suína ' + nf.format(d.suina) + ' kg · mista/derivados ' + nf.format(d.outros) + ' kg';
+        const box = bars.getBoundingClientRect();
+        tip.style.left = Math.min(e.clientX - box.left + 12, Math.max(0, box.width - tip.offsetWidth)) + 'px';
+        tip.style.top = (e.clientY - box.top + 14) + 'px';
+      });
+      row.addEventListener('pointerleave', () => { tip.hidden = true; });
+      bars.append(row);
+    }
+    bars.append(tip);
+
+    // filtro + tabela de itens
+    const sel = $('filtro');
+    if (filtro && !O.some((l) => l.licitacao === filtro)) filtro = '';
+    sel.replaceChildren(new Option('Todas as licitações', ''), ...O.map((l) => new Option(l.municipio + ' · ' + refCod(l) + (l.desconsiderada ? ' — Desconsiderada' : ''), l.licitacao)));
+    sel.value = filtro;
+    const pos = new Map(O.map((l) => [l.licitacao, l.posicao]));
+    const off = new Set(O.filter((l) => l.desconsiderada).map((l) => l.licitacao));
+    const tb = $('tabela'); tb.replaceChildren();
+    const rows = D.itens.rows.map((i, k) => [i, k]).filter(([i]) => !filtro || i.licitacao === filtro)
+      .sort((a, b) => ((pos.get(a[0].licitacao) || 99) - (pos.get(b[0].licitacao) || 99)) || a[1] - b[1]).map((x) => x[0]);
+    for (const i of rows) {
+      const tr = tb.insertRow();
+      const cells = [i.municipio, i.referencia, i.item == null ? '—' : i.item, i.descricao, i.especie, nf.format(i.quantidade), i.unidade,
+        i.valor_unitario == null ? 'sigiloso' : brl2.format(i.valor_unitario), i.valor_estimado == null ? 'sigiloso' : brl.format(i.valor_estimado), i.beneficio || '', off.has(i.licitacao) ? 'Desconsiderada' : ''];
+      cells.forEach((v, k) => { const td = tr.insertCell(); td.textContent = v; if ([5, 7, 8].includes(k)) td.className = 'n'; if (k === 1) td.style.whiteSpace = 'nowrap'; if (k === 10 && v) td.className = 'flag'; });
+      if (off.has(i.licitacao)) tr.className = 'off';
+    }
+
+    // mudanças
+    const u = ultima();
+    const ps = [];
+    if (u.sai.length) ps.push(u.sai.length + (u.sai.length === 1 ? ' saída' : ' saídas'));
+    if (u.ent.length) ps.push(u.ent.length + (u.ent.length === 1 ? ' entrada' : ' entradas'));
+    $('mv-badge').textContent = u.col ? '· ' + dia(u.col) + ': ' + (ps.length ? ps.join(', ') : 'sem mudanças') : '';
+    $('mv-data').textContent = dia(u.col);
+    $('mv-ant').textContent = u.ant ? dia(u.ant) : 'nenhuma coleta anterior';
+    for (const lado of ['sai', 'ent']) {
+      const box = $('mv-' + lado); box.replaceChildren();
+      const lista = lado === 'sai' ? u.sai : u.ent;
+      if (!lista.length) box.append(el('p', 'muted', lado === 'sai' ? 'Nenhuma licitação saiu nesta coleta.' : 'Nenhuma licitação entrou nesta coleta.'));
+      for (const m of lista) box.append(cartaoMov(m, lado));
+    }
+
+    // histórico
+    const hb = $('hist'); hb.replaceChildren();
+    const mv = D.movimentacoes.rows;
+    if (!mv.length) { const td = hb.insertRow().insertCell(); td.colSpan = 4; td.className = 'muted'; td.textContent = 'Nenhuma movimentação registrada ainda.'; }
+    const noPainel = new Map(O.map((l) => [l.licitacao, l]));
+    const grupos = new Map();
+    for (const m of mv) { if (!grupos.has(m.licitacao)) grupos.set(m.licitacao, []); grupos.get(m.licitacao).push(m); }
+    const G = [...grupos].map(([k, ms]) => [k, [...ms].sort((a, b) => String(a.coleta).localeCompare(String(b.coleta)))])
+      .sort((a, b) => String(b[1][b[1].length - 1].coleta).localeCompare(String(a[1][a[1].length - 1].coleta)) || String(a[1][0].municipio).localeCompare(String(b[1][0].municipio)));
+    for (const [k, ms] of G) {
+      const ult = ms[ms.length - 1];
+      const g = hb.insertRow(); g.className = 'grp';
+      const gc = g.insertCell(); gc.colSpan = 4;
+      const p = noPainel.get(k);
+      gc.append(el('b', null, ult.municipio + ' – ' + ult.uf + ' · ' + (ult.referencia || k)),
+        el('span', 'cap', p ? ' · agora: aberta no painel' + (p.desconsiderada ? ' (desconsiderada)' : '') + ', encerra ' + fmtData(p.encerramento_propostas) : ' · agora: fora do painel (' + ult.tipo.toLowerCase() + ' em ' + dia(ult.coleta) + ')'));
+      for (const m of ms) {
+        const tr = hb.insertRow();
+        const c0 = tr.insertCell(); c0.textContent = dia(m.coleta); c0.style.whiteSpace = 'nowrap';
+        const c1 = tr.insertCell(); c1.className = 'mv-t'; c1.append(el('span', 'tag ' + (SAI.includes(m.tipo) ? 't-sai' : ENT.includes(m.tipo) ? 't-ent' : 't-alt'), m.tipo));
+        tr.insertCell().textContent = m.situacao || '';
+        tr.insertCell().textContent = m.resumo || '';
+      }
+    }
+
+    // cobertura
+    const cb = $('cob'); cb.replaceChildren();
+    for (const m of D.cobertura.rows) {
+      const tr = cb.insertRow();
+      [m.municipio, m.uf, m.km, m.abertas, m.com_carne].forEach((v, k) => { const td = tr.insertCell(); td.textContent = v; if (k >= 2) td.className = 'n'; });
+      if (m.prioritaria) { const t = el('span', 'tag pri', 'Cidade Foco'); t.style.marginLeft = '6px'; tr.cells[0].append(t); }
+      if (+m.com_carne > 0) tr.className = 'tem-carne';
+    }
+  }
+
+  // ---------- popup de mudanças ----------
+  const abrirMv = (sim) => { $('mudancas').hidden = !sim; document.body.style.overflow = sim ? 'hidden' : ''; };
+  $('abrir-mudancas').addEventListener('click', () => abrirMv(true));
+  $('fechar-mudancas').addEventListener('click', () => abrirMv(false));
+  $('mudancas').addEventListener('click', (e) => { if (e.target === $('mudancas')) abrirMv(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMv(false); });
+  function popupAutomatico() {
+    const u = ultima();
+    if (!u.col || !(u.sai.length + u.ent.length)) return;
+    if (store.get('lc-mudancas-vistas') === u.col) return;
+    store.set('lc-mudancas-vistas', u.col);
+    abrirMv(true);
+  }
+
+  // ---------- entrada ----------
+  $('filtro').addEventListener('change', (e) => { filtro = e.target.value; desenhar(); });
+  $('nome').value = NOME;
+  $('trocar-nome').addEventListener('click', () => {
+    const n = window.prompt('Seu nome (aparece quando você desconsidera uma licitação):', NOME);
+    if (n == null) return;
+    NOME = n.trim().slice(0, 40); store.set('lc-nome', NOME || null); desenhar();
+  });
+  $('sair').addEventListener('click', () => { store.set('lc-senha', null); location.reload(); });
+
+  async function entrar(senha, lembrar) {
+    D = await abrirDados(senha);
+    SENHA = senha;
+    if (lembrar) store.set('lc-senha', senha);
+    $('tela-login').hidden = true; $('app').hidden = false;
+    desenhar();
+    popupAutomatico();
+    carregarMarcas();
+    setInterval(() => { if (!document.hidden) carregarMarcas(); }, ATUALIZAR_MARCAS_A_CADA_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) carregarMarcas(); });
+  }
+  $('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('login-erro'); erro.hidden = true;
+    $('entrar').disabled = true; $('entrar').textContent = 'Abrindo…';
+    NOME = $('nome').value.trim().slice(0, 40); store.set('lc-nome', NOME || null);
+    try { await entrar($('senha').value, $('lembrar').checked); }
+    catch (x) { erro.textContent = x.message || 'Não foi possível abrir o painel.'; erro.hidden = false; }
+    $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+  });
+  const lembrada = store.get('lc-senha');
+  if (lembrada) entrar(lembrada, true).catch(() => { store.set('lc-senha', null); $('tela-login').hidden = false; });
+  else $('tela-login').hidden = false;
+})();
+</script>
+</body>
+</html>
