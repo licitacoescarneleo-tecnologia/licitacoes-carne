@@ -32,7 +32,7 @@ h2{font-size:var(--fs-head);font-weight:600;margin:0 0 6px}
 #itens td:nth-child(4){min-width:14em}
 #historico td:nth-child(4){min-width:18em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
-.kpi .v{font-family:var(--serif);font-weight:400;font-size:var(--fs-title);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;display:block;margin-top:6px}
+.kpi .v{font-family:var(--serif);font-weight:400;font-size:clamp(1.3rem,6vw,var(--fs-title));overflow:hidden;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;display:block;margin-top:6px}
 .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .op{display:flex;flex-direction:column;gap:10px}
 .src{font-size:var(--fs-cap);color:var(--muted)}
@@ -61,7 +61,7 @@ h2{font-size:var(--fs-head);font-weight:600;margin:0 0 6px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-cap);color:var(--muted);margin-bottom:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r);padding:8px 10px;font-size:var(--fs-cap);white-space:nowrap;z-index:2}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto;background:linear-gradient(to right,var(--bg) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,var(--bg) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right center/14px 100% no-repeat scroll}
 table{width:100%;border-collapse:collapse;font-size:var(--fs-cap)}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600}
@@ -115,6 +115,20 @@ td.mv-t{white-space:nowrap}
 .login input[type=password],.login input[type=text]{font-size:1rem}
 .aviso{font-size:var(--fs-cap);padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--panel))}
 .skel{color:var(--muted)}
+.dica{margin:0 0 6px;font-weight:600}
+@media (max-width:640px){
+  table.stack thead{display:none}
+  table.stack,table.stack tbody{display:block}
+  table.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+  table.stack td{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;border:0;padding:3px 8px;text-align:left!important;white-space:normal!important;min-width:0!important;overflow-wrap:anywhere}
+  table.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600}
+  table.stack td[colspan]{display:block}
+  table.stack td[colspan]::before{content:none}
+  table.stack td:empty{display:none}
+  table.stack tr.grp{padding:10px 0 4px;border-bottom:0}
+  #cobertura th,#cobertura td{padding:6px 4px}
+  #cobertura td .tag{display:inline-block;margin:2px 0 0!important}
+}
 </style>
 </head>
 <body>
@@ -170,8 +184,9 @@ td.mv-t{white-space:nowrap}
       <h2>Itens de carne</h2>
       <select id="filtro" aria-label="Licitação"></select>
     </div>
+    <p class="cap dica" hidden>↔ Deslize a tabela para o lado para ver todas as colunas.</p>
     <div class="scroll">
-      <table>
+      <table class="stack">
         <thead><tr><th>Município</th><th>Origem e código</th><th>Nº</th><th>Descrição</th><th>Espécie</th><th class="n">Qtd.</th><th>Un.</th><th class="n">R$ unit.</th><th class="n">R$ total</th><th>Benefício</th><th>Situação</th></tr></thead>
         <tbody id="tabela"></tbody>
       </table>
@@ -182,8 +197,9 @@ td.mv-t{white-space:nowrap}
   <section id="historico">
     <h2>Histórico de movimentações</h2>
     <p class="cap">Cada coleta diária é comparada com a anterior. Entradas, saídas (prazo vencido, cancelamento, revogação), suspensões, reativações e mudanças de prazo, agrupadas por licitação, da movimentação mais recente para a mais antiga.</p>
+    <p class="cap dica" hidden>↔ Deslize a tabela para o lado para ver todas as colunas.</p>
     <div class="scroll">
-      <table>
+      <table class="stack">
         <thead><tr><th>Coleta</th><th>Movimentação</th><th>Situação</th><th>Resumo</th></tr></thead>
         <tbody id="hist"></tbody>
       </table>
@@ -194,6 +210,7 @@ td.mv-t{white-space:nowrap}
     <details>
       <summary>Municípios consultados</summary>
       <p class="cap">Raio de 200 km em linha reta entre as sedes. Linhas em verde têm licitação com carne aberta nos cartões acima. A busca lê o PNCP (licitações abertas e seus itens) e o Diário dos Municípios Mineiros (municípios de MG). Os municípios de Goiás são lidos só no PNCP.</p>
+      <p class="cap dica" hidden>↔ Deslize a tabela para o lado para ver todas as colunas.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>Município</th><th>UF</th><th class="n">km</th><th class="n">Abertas</th><th class="n">Com carne</th></tr></thead>
@@ -525,6 +542,29 @@ const LIGADO = /^https?:\/\//.test(API_MARCAS);
       if (+m.com_carne > 0) tr.className = 'tem-carne';
     }
   }
+
+  // ---------- ajustes para telas estreitas ----------
+  const ajustarTela = () => {
+    for (const v of document.querySelectorAll('.kpi .v')) {
+      v.style.fontSize = '';
+      let s = parseFloat(getComputedStyle(v).fontSize);
+      while (v.scrollWidth > v.clientWidth + 1 && s > 14) { s -= 1; v.style.fontSize = s + 'px'; }
+    }
+    for (const t of document.querySelectorAll('table.stack')) {
+      const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent);
+      for (const tr of t.tBodies[0] ? t.tBodies[0].rows : []) {
+        let i = 0;
+        for (const td of tr.cells) { td.dataset.l = td.colSpan > 1 ? '' : (heads[i] || ''); i += td.colSpan; }
+      }
+    }
+    for (const sc of document.querySelectorAll('.scroll')) {
+      const d = sc.previousElementSibling;
+      if (d && d.classList.contains('dica')) d.hidden = !(sc.clientWidth > 0 && sc.scrollWidth > sc.clientWidth + 2);
+    }
+  };
+  window.addEventListener('resize', ajustarTela);
+  document.addEventListener('toggle', ajustarTela, true);
+  new MutationObserver(() => { clearTimeout(window.__aj); window.__aj = setTimeout(ajustarTela, 60); }).observe(document.getElementById('app'), {childList: true, subtree: true});
 
   // ---------- popup de mudanças ----------
   const abrirMv = (sim) => { $('mudancas').hidden = !sim; document.body.style.overflow = sim ? 'hidden' : ''; };
